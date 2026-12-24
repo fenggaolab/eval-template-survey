@@ -1,0 +1,10 @@
+__pycache__/
+.DS_Store
+# Never commit real rater lists, tokens, or local databases
+raters.csv
+*raters*.csv
+!raters.example.csv
+*.token
+*.key
+*.sqlite*
+.env

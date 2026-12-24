@@ -1,0 +1,12 @@
+# `eval-template-survey` — OPL Eval 轨道 A（共享问卷星式盲评）项目模板
+
+本仓库为 `https://eval.medopl.com/<slug>/` **轨道 A（`opl-eval-core`）** 的开箱即用项目模板。无需编写前后端代码或维护服务器，只需维护 **2 个题库文件** 并在管理端导入受邀专家名单即可启动多中心双盲临床评测。
+
+## 快速上手（4 步上线）
+
+1. **基于本模板新建私有仓**：在 `fenggaolab` 组织下点击 **Use this template** 创建 **Private** 仓库 `fenggaolab/eval-<slug>`（`<slug>` 须匹配 `^[a-z][a-z0-9-]{2,31}$`）。
+2. **彻底去标识化并准备题库**：
+   - 编辑 `rubric.yaml`（支持 `single_choice`、`multi_choice`、`likert`、`pairwise`、`ranking`、`text` 六类题型与 HMAC 确定性双盲随机化）。
+   - 编辑 `cases.jsonl`（**严禁包含任何患者姓名、住院号、就诊号、手机号、身份证号、精确检查时间戳或图像水印 PHI**）。
+3. **申请准入并配置密钥**：向 `fenggaolab/opl-eval-platform` 提交 PR，在 `projects/registry.json` 登记项目（勾选 `"deidentified_confirmed": true`）。管理员下发 `EVAL_DEPLOY_TOKEN` 后，填入本私有仓 `Settings -> Secrets and variables -> Actions -> EVAL_DEPLOY_TOKEN`（若仓库名不是 `eval-<slug>`，可额外设置 Repository Variable `EVAL_SLUG=<slug>`）。
+4. **推送自动同步 & 导入专家**：`git push origin main` 自动触发 `.github/workflows/sync.yml` 热更新线上题库；随后打开 `https://eval.medopl.com/<slug>/admin/` 导入本地 `raters.csv`（**严禁将真实 `raters.csv` 提交入 Git**），一键生成每位医生的专属 Magic Link 与短口令。

@@ -1,0 +1,79 @@
+name: Sync Survey Rubric & Cases
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "rubric.yaml"
+      - "cases.jsonl"
+      - ".github/workflows/sync.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      EVAL_ORIGIN: ${{ vars.EVAL_ORIGIN || 'https://eval.medopl.com' }}
+      EVAL_SLUG: ${{ vars.EVAL_SLUG }}
+      EVAL_DEPLOY_TOKEN: ${{ secrets.EVAL_DEPLOY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate and sync rubric.yaml & cases.jsonl via HMAC-SHA256
+        run: |
+          python3 - <<'PY'
+          import hashlib, hmac, json, os, pathlib, sys, time, urllib.error, urllib.request
+
+          repo_name = os.environ.get("GITHUB_REPOSITORY", "").split("/")[-1]
+          slug = (os.environ.get("EVAL_SLUG") or "").strip()
+          if not slug:
+              slug = repo_name[5:] if repo_name.startswith("eval-") else repo_name
+          token = (os.environ.get("EVAL_DEPLOY_TOKEN") or "").strip()
+          origin = (os.environ.get("EVAL_ORIGIN") or "https://eval.medopl.com").rstrip("/")
+
+          if not token:
+              print("ERROR: Missing GitHub Secret EVAL_DEPLOY_TOKEN", file=sys.stderr)
+              sys.exit(1)
+
+          rubric_text = pathlib.Path("rubric.yaml").read_text(encoding="utf-8")
+          cases_text = pathlib.Path("cases.jsonl").read_text(encoding="utf-8")
+          for idx, ln in enumerate([x for x in cases_text.splitlines() if x.strip()], start=1):
+              obj = json.loads(ln)
+              assert obj.get("case_id") and obj.get("outputs"), f"Invalid case on line {idx}"
+
+          path = f"/_ops/core/{slug}/sync"
+          body = json.dumps(
+              {"rubric_yaml": rubric_text, "cases_jsonl": cases_text},
+              ensure_ascii=False,
+              separators=(",", ":"),
+          ).encode("utf-8")
+          ts = str(int(time.time()))
+          msg = f"{ts}\nPOST\n{path}\n{hashlib.sha256(body).hexdigest()}".encode("utf-8")
+          sig = hmac.new(token.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+
+          req = urllib.request.Request(
+              f"{origin}{path}",
+              data=body,
+              headers={
+                  "Content-Type": "application/json",
+                  "X-Eval-Slug": slug,
+                  "X-Eval-Timestamp": ts,
+                  "X-Eval-Signature": sig,
+                  "User-Agent": "opl-eval-sync-action/1.0",
+              },
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=20.0) as resp:
+                  out = resp.read().decode("utf-8")
+                  print(f"Sync HTTP {resp.status}: {out}")
+          except urllib.error.HTTPError as he:
+              err_body = he.read().decode("utf-8", "replace")
+              print(f"Sync failed HTTP {he.code}: {err_body}", file=sys.stderr)
+              sys.exit(1)
+          PY
