@@ -36,15 +36,18 @@ jobs:
           token = (os.environ.get("EVAL_DEPLOY_TOKEN") or "").strip()
           origin = (os.environ.get("EVAL_ORIGIN") or "https://eval.medopl.com").rstrip("/")
 
-          if not token:
-              print("ERROR: Missing GitHub Secret EVAL_DEPLOY_TOKEN", file=sys.stderr)
-              sys.exit(1)
-
           rubric_text = pathlib.Path("rubric.yaml").read_text(encoding="utf-8")
           cases_text = pathlib.Path("cases.jsonl").read_text(encoding="utf-8")
           for idx, ln in enumerate([x for x in cases_text.splitlines() if x.strip()], start=1):
               obj = json.loads(ln)
               assert obj.get("case_id") and obj.get("outputs"), f"Invalid case on line {idx}"
+
+          if not token:
+              if repo_name == "eval-template-survey":
+                  print("Schema validated on template repository (skipping remote sync without EVAL_DEPLOY_TOKEN).")
+                  sys.exit(0)
+              print("ERROR: Missing GitHub Secret EVAL_DEPLOY_TOKEN", file=sys.stderr)
+              sys.exit(1)
 
           path = f"/_ops/core/{slug}/sync"
           body = json.dumps(
