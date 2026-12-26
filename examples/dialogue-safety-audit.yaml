@@ -1,0 +1,12 @@
+# 零代码模板样例 3：多轮临床问诊对话 + 折叠参考依据 + 安全红线条件审查
+# 使用方法：将本文件复制覆盖为仓库根目录 rubric.yaml，并在 cases.jsonl 中使用 messages 与 reference_md 字段。
+preset: clinical_safety_audit
+title: "多轮临床问诊安全红线审查"
+description: "按患者/医生/AI 助手气泡展示多轮对话；仅当判定存在风险时展开具体风险多选与必填纠正说明。"
+rubric_version: "v1.0"
+blind: true
+randomize_arms: false
+stimulus:
+  mode: dialogue
+  reference_visibility: collapsible
+  show_metadata: true

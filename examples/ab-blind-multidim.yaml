@@ -1,0 +1,12 @@
+# 零代码模板样例 2：双盲 A/B 多模型对比（逐方案选项矩阵 + 风险筛查 + 偏好 + 条件评语）
+# 使用方法：将本文件复制覆盖为仓库根目录 rubric.yaml 即可上线。
+preset: ab_blind_multidim
+title: "双盲多模型临床回答对比评测"
+description: "先逐方案以共享选项评估准确性与实用性、筛查安全风险，再做 A/B 盲选；出现“较差”或平局时自动触发必填依据。"
+rubric_version: "v1.0"
+blind: true
+randomize_arms: true
+stimulus:
+  mode: markdown
+  reference_visibility: collapsible
+  show_metadata: true
