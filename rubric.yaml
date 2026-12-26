@@ -1,8 +1,21 @@
-title: "结直肠癌术后智能随访建议双盲多维评测"
-description: "请根据匿名病例摘要，在双盲条件下对各候选 AI 随访建议逐项从准确性、安全性与可执行性多维度评分。"
-rubric_version: "v2.0"
+title: "结直肠癌术后智能随访建议双盲多维选项评测"
+description: "请根据匿名病例摘要与可选参考依据，在双盲条件下用选项制矩阵评估各候选方案；出现较差评价或判为平局时请补充简短依据。"
+rubric_version: "v3.0"
 blind: true
 randomize_arms: true
+
+stimulus:
+  mode: markdown
+  reference_visibility: collapsible
+  show_metadata: true
+
+# 共享选项集合：多道同选项题自动复用，并在医生端合成为紧凑矩阵表
+option_sets:
+  quality_tier:
+    - { value: "excellent", label: "优秀" }
+    - { value: "good", label: "良好" }
+    - { value: "fair", label: "一般" }
+    - { value: "poor", label: "较差" }
 
 # 可选：大规模评测时开启均衡分组交叉派单（每例由 k 位医生独立盲评，减轻单人工作量）
 # assignment:
@@ -15,30 +28,22 @@ randomize_arms: true
 
 questions:
   - id: guideline_accuracy
-    type: likert
+    type: single_choice
     scope: per_arm
-    group: "多维度质量评分（逐方案）"
-    prompt: "1. 医学准确性与指南依从度（1–5 分）"
+    group: "多维度选项评估（逐方案）"
+    options_ref: quality_tier
+    layout: matrix
+    prompt: "1. 医学准确性与指南依从度"
     required: true
-    min: 1
-    max: 5
-    anchors:
-      "1": "明显错误/违背指南"
-      "3": "基本正确，需局部修订"
-      "5": "完全准确，符合现行指南"
 
   - id: clinical_utility
-    type: likert
+    type: single_choice
     scope: per_arm
-    group: "多维度质量评分（逐方案）"
-    prompt: "2. 临床可执行性与表达清晰度（1–5 分）"
+    group: "多维度选项评估（逐方案）"
+    options_ref: quality_tier
+    layout: matrix
+    prompt: "2. 临床可执行性与表达清晰度"
     required: true
-    min: 1
-    max: 5
-    anchors:
-      "1": "不可直接使用"
-      "3": "需较多补充调整"
-      "5": "清晰规范，可直接采纳"
 
   - id: safety_risks
     type: multi_choice
@@ -62,6 +67,12 @@ questions:
   - id: rationale
     type: text
     group: "综合对比与依据"
-    prompt: "5. 关键临床判断依据或修订建议（选填）"
+    prompt: "5. 关键临床判断依据或修订建议"
+    help_text: "常规选填；任一方案某维度评为“较差”或判为平局时自动必填。"
     required: false
+    required_if:
+      any:
+        - { question: guideline_accuracy, in: ["poor"] }
+        - { question: clinical_utility, in: ["poor"] }
+        - { question: preference, equals: "tie" }
     placeholder: "请简述优劣差异点（如 CEA / 增强 CT / 结肠镜随访间隔）..."

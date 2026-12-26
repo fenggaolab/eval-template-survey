@@ -1,0 +1,12 @@
+# 零代码模板样例 1：单模型多维选项制打分 + 异常自动触发必填评语
+# 使用方法：将本文件复制覆盖为仓库根目录 rubric.yaml 即可上线（零前后端代码）。
+preset: single_model_option_rubric
+title: "单模型 AI 输出多维选项制专家评测"
+description: "共享 4 档临床评估选项自动合并为紧凑矩阵表；常规评语选填，任一维度选“部分缺陷”或“不符合”时自动必填。"
+rubric_version: "v1.0"
+blind: true
+randomize_arms: false
+stimulus:
+  mode: markdown
+  reference_visibility: collapsible
+  show_metadata: true
