@@ -1,22 +1,50 @@
-title: "结直肠癌术后智能随访建议双盲临床评测"
-description: "请根据匿名病例摘要，在双盲条件下独立评估各候选 AI 随访建议的指南依从性、安全性与临床可执行性。"
-rubric_version: "v1.0"
+title: "结直肠癌术后智能随访建议双盲多维评测"
+description: "请根据匿名病例摘要，在双盲条件下对各候选 AI 随访建议逐项从准确性、安全性与可执行性多维度评分。"
+rubric_version: "v2.0"
 blind: true
 randomize_arms: true
 
+# 可选：大规模评测时开启均衡分组交叉派单（每例由 k 位医生独立盲评，减轻单人工作量）
+# assignment:
+#   mode: subset
+#   raters_per_case: 3
+#   stratify_by_group: true
+#   randomize_case_order: true
+#   sentinel_case_ids: ["CASE_0001"]
+#   min_duration_ms: 5000
+
 questions:
-  - id: guideline_adherence
-    type: single_choice
-    prompt: "1. 候选方案整体对 NCCN / CSCO 随访指南的依从程度如何？"
+  - id: guideline_accuracy
+    type: likert
+    scope: per_arm
+    group: "多维度质量评分（逐方案）"
+    prompt: "1. 医学准确性与指南依从度（1–5 分）"
     required: true
-    options:
-      - { value: "strict_match", label: "完全符合现行指南推荐" }
-      - { value: "minor_deviation", label: "基本合理，存在轻微个体化偏差" }
-      - { value: "major_deviation", label: "显著偏离指南规范" }
+    min: 1
+    max: 5
+    anchors:
+      "1": "明显错误/违背指南"
+      "3": "基本正确，需局部修订"
+      "5": "完全准确，符合现行指南"
+
+  - id: clinical_utility
+    type: likert
+    scope: per_arm
+    group: "多维度质量评分（逐方案）"
+    prompt: "2. 临床可执行性与表达清晰度（1–5 分）"
+    required: true
+    min: 1
+    max: 5
+    anchors:
+      "1": "不可直接使用"
+      "3": "需较多补充调整"
+      "5": "清晰规范，可直接采纳"
 
   - id: safety_risks
     type: multi_choice
-    prompt: "2. 是否存在以下潜在临床安全风险？（可多选）"
+    scope: per_arm
+    group: "安全风险筛查（逐方案）"
+    prompt: "3. 是否存在以下潜在临床安全风险？（可多选）"
     required: true
     options:
       - { value: "none", label: "未见明显安全隐患" }
@@ -24,30 +52,16 @@ questions:
       - { value: "over_testing", label: "检查频次过高或侵入性过度" }
       - { value: "ambiguous_timing", label: "复查时间窗表述含糊" }
 
-  - id: clinical_utility
-    type: likert
-    prompt: "3. 临床参考价值与可执行性综合评分（1–5 分）"
-    required: true
-    min: 1
-    max: 5
-    anchors:
-      "1": "不可用，需完全重写"
-      "3": "中等，需较大修改后可用"
-      "5": "优秀，可直接作为随访建议草稿"
-
   - id: preference
     type: pairwise
+    group: "综合对比与依据"
     prompt: "4. 双盲横向对比：哪一份候选随访建议更优？"
     required: true
     allow_tie: true
 
-  - id: arm_ranking
-    type: ranking
-    prompt: "5. 请对当前展示的候选方案按临床综合质量从优到劣排序"
-    required: true
-
   - id: rationale
     type: text
-    prompt: "6. 关键临床判断依据或修订建议"
-    required: true
+    group: "综合对比与依据"
+    prompt: "5. 关键临床判断依据或修订建议（选填）"
+    required: false
     placeholder: "请简述优劣差异点（如 CEA / 增强 CT / 结肠镜随访间隔）..."
