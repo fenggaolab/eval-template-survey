@@ -18,9 +18,10 @@ concurrency:
 
 jobs:
   sync:
-    uses: fenggaolab/.github/.github/workflows/reusable-eval-sync.yml@3ee2b5a2d6c004ac5deb7d2d1db4ca0afcd58148
+    uses: fenggaolab/.github/.github/workflows/reusable-eval-sync.yml@04b390190033db78a6e0e56708e927e1c4745962
     with:
       eval_origin: ${{ vars.EVAL_ORIGIN || 'https://eval.example.org' }}
       eval_slug: ${{ vars.EVAL_SLUG || '' }}
+      allow_missing_token: true
     secrets:
       EVAL_DEPLOY_TOKEN: ${{ secrets.EVAL_DEPLOY_TOKEN }}
